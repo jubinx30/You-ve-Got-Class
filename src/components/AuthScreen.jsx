@@ -22,7 +22,7 @@ export function AuthScreen({
 
   return (
     <div className="splash-screen" style={{ justifyContent: 'flex-start' }}>
-      <div className="splash-top-bar" style={{ marginBottom: 22 }}>
+      <div className="auth-top-bar" style={{ marginBottom: 22 }}>
         <button
           type="button"
           className="header-btn"
@@ -35,7 +35,7 @@ export function AuthScreen({
         <img
           src={brandConfig?.logoUrl || '/images/ygc-logo.png'}
           alt="Company logo"
-          className="splash-logo-badge"
+          className="auth-logo-badge"
         />
         <div style={{ width: 36 }} />
       </div>
