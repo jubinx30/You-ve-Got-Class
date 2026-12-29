@@ -2128,16 +2128,27 @@ body {
 .auth-top-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 .auth-logo-badge {
-  width: 53px;
-  height: 53px;
-  border-radius: 16px;
+  width: 69px;
+  height: 69px;
+  border-radius: 20px;
   object-fit: cover;
   border: 1.5px solid #9b5de5;
   box-shadow: 0 6px 14px rgba(91, 33, 182, 0.18);
+  display: block;
+  margin: 0 auto 8px;
+}
+
+.auth-brand-name {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: #70347E;
+  letter-spacing: 0.02em;
+  margin-bottom: 10px;
 }
 
 .splash-carousel {

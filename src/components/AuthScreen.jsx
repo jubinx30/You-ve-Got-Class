@@ -22,7 +22,7 @@ export function AuthScreen({
 
   return (
     <div className="splash-screen" style={{ justifyContent: 'flex-start' }}>
-      <div className="auth-top-bar" style={{ marginBottom: 22 }}>
+      <div className="auth-top-bar" style={{ marginBottom: 14 }}>
         <button
           type="button"
           className="header-btn"
@@ -32,15 +32,15 @@ export function AuthScreen({
         >
           <ChevronLeft size={20} />
         </button>
+      </div>
+
+      <div style={{ textAlign: 'center', marginBottom: 18 }}>
         <img
           src={brandConfig?.logoUrl || '/images/ygc-logo.png'}
           alt="Company logo"
           className="auth-logo-badge"
         />
-        <div style={{ width: 36 }} />
-      </div>
-
-      <div style={{ textAlign: 'center', marginBottom: 20 }}>
+        <div className="auth-brand-name">You&apos;ve Got Class</div>
         <h1 className="splash-title" style={{ fontSize: 25 }}>
           {isSignUp ? 'Create your account' : 'Welcome back!'}
         </h1>
