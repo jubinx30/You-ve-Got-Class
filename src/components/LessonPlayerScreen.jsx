@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronLeft,
@@ -10,6 +10,13 @@ import {
   Video,
 } from 'lucide-react';
 
+function formatTime(totalSeconds) {
+  const secs = Math.max(0, Math.floor(totalSeconds));
+  const mins = Math.floor(secs / 60);
+  const rem = secs % 60;
+  return `${mins}:${String(rem).padStart(2, '0')}`;
+}
+
 export function LessonPlayerScreen({
   program,
   moduleIndex,
@@ -18,11 +25,46 @@ export function LessonPlayerScreen({
   onSelectModule,
 }) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [scrubber, setScrubber] = useState(35);
+  const [scrubber, setScrubber] = useState(0);
+  const [durationSec, setDurationSec] = useState(0);
+  const videoRef = useRef(null);
 
   const modules = program?.modules || [];
   const mod = modules[moduleIndex];
+
+  useEffect(() => {
+    setIsPlaying(false);
+    setScrubber(0);
+    setDurationSec(0);
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
+  }, [mod?.id]);
+
   if (!program || !mod) return null;
+
+  const videoSrc = mod.videoUrl || '/videos/demo-lesson.mp4';
+
+  const handleTogglePlay = () => {
+    if (videoRef.current) {
+      if (videoRef.current.paused) {
+        videoRef.current.play().catch(() => {});
+      } else {
+        videoRef.current.pause();
+      }
+      return;
+    }
+    setIsPlaying((p) => !p);
+  };
+
+  const handleScrub = (nextVal) => {
+    setScrubber(nextVal);
+    if (videoRef.current && videoRef.current.duration) {
+      videoRef.current.currentTime =
+        (nextVal / 100) * videoRef.current.duration;
+    }
+  };
 
   const isCompleted = completedIds.includes(mod.id);
   const hasPrev = moduleIndex > 0;
@@ -37,7 +79,32 @@ export function LessonPlayerScreen({
         className="player-stage"
         style={{ borderRadius: 22, marginBottom: 16 }}
       >
-        <img src={program.heroImage} alt={mod.title} />
+        <video
+          ref={videoRef}
+          src={videoSrc}
+          poster={program.heroImage}
+          playsInline
+          preload="metadata"
+          style={{ opacity: isPlaying ? 0.9 : 0.6 }}
+          onLoadedMetadata={(e) => {
+            const dur = e.currentTarget.duration;
+            if (dur && Number.isFinite(dur)) {
+              setDurationSec(dur);
+            }
+          }}
+          onTimeUpdate={(e) => {
+            const dur = e.currentTarget.duration;
+            if (dur > 0) {
+              setScrubber(Math.round((e.currentTarget.currentTime / dur) * 100));
+            }
+          }}
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onEnded={() => {
+            setIsPlaying(false);
+            setScrubber(100);
+          }}
+        />
         <div className="player-overlay">
           <div
             style={{
@@ -63,7 +130,7 @@ export function LessonPlayerScreen({
             type="button"
             className="player-center-btn"
             aria-label={isPlaying ? 'Pause lesson' : 'Play lesson'}
-            onClick={() => setIsPlaying((p) => !p)}
+            onClick={handleTogglePlay}
           >
             {isPlaying ? <Pause size={22} /> : <Play size={22} style={{ marginLeft: 2 }} />}
           </button>
@@ -74,7 +141,7 @@ export function LessonPlayerScreen({
               min="0"
               max="100"
               value={scrubber}
-              onChange={(e) => setScrubber(Number(e.target.value))}
+              onChange={(e) => handleScrub(Number(e.target.value))}
               className="player-scrubber"
               aria-label="Lesson progress"
             />
@@ -88,7 +155,7 @@ export function LessonPlayerScreen({
               }}
             >
               <span>{scrubber}%</span>
-              <span>{mod.duration}</span>
+              <span>{durationSec > 0 ? formatTime(durationSec) : mod.duration}</span>
             </div>
           </div>
         </div>

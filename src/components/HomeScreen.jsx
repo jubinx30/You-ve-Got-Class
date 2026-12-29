@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -31,6 +32,93 @@ export function HomeScreen({
   onOpenSchedule,
   onOpenInquiry,
 }) {
+  const deckRef = useRef(null);
+  const dragState = useRef({
+    isDown: false,
+    startX: 0,
+    scrollLeft: 0,
+    lastX: 0,
+    lastTime: 0,
+    velocity: 0,
+    rafId: null,
+    didDrag: false,
+  });
+  const [isDraggingDeck, setIsDraggingDeck] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (dragState.current.rafId) {
+        cancelAnimationFrame(dragState.current.rafId);
+      }
+    };
+  }, []);
+
+  const handleDeckMouseDown = (e) => {
+    if (e.button !== 0 || !deckRef.current) return;
+    if (dragState.current.rafId) {
+      cancelAnimationFrame(dragState.current.rafId);
+      dragState.current.rafId = null;
+    }
+    const now = performance.now();
+    dragState.current = {
+      isDown: true,
+      startX: e.pageX,
+      scrollLeft: deckRef.current.scrollLeft,
+      lastX: e.pageX,
+      lastTime: now,
+      velocity: 0,
+      rafId: null,
+      didDrag: false,
+    };
+    setIsDraggingDeck(true);
+  };
+
+  const handleDeckMouseMove = (e) => {
+    if (!dragState.current.isDown || !deckRef.current) return;
+    const now = performance.now();
+    const dt = Math.max(now - dragState.current.lastTime, 1);
+    const dx = e.pageX - dragState.current.lastX;
+    dragState.current.velocity = dx / dt;
+    dragState.current.lastX = e.pageX;
+    dragState.current.lastTime = now;
+
+    const walk = e.pageX - dragState.current.startX;
+    if (Math.abs(walk) > 5) {
+      dragState.current.didDrag = true;
+    }
+    if (dragState.current.didDrag) {
+      e.preventDefault();
+      deckRef.current.scrollLeft = dragState.current.scrollLeft - walk;
+    }
+  };
+
+  const handleDeckMouseEnd = () => {
+    if (!dragState.current.isDown) return;
+    dragState.current.isDown = false;
+
+    const el = deckRef.current;
+    let velocity = dragState.current.velocity * 16; // px per ~16ms frame
+    if (el && dragState.current.didDrag && Math.abs(velocity) > 0.6) {
+      const glide = () => {
+        if (!deckRef.current || Math.abs(velocity) < 0.35) {
+          setIsDraggingDeck(false);
+          dragState.current.rafId = null;
+          return;
+        }
+        deckRef.current.scrollLeft -= velocity;
+        velocity *= 0.92;
+        dragState.current.rafId = requestAnimationFrame(glide);
+      };
+      dragState.current.rafId = requestAnimationFrame(glide);
+    } else {
+      setIsDraggingDeck(false);
+    }
+
+    setTimeout(() => {
+      dragState.current.didDrag = false;
+    }, 0);
+  };
+
   const nextWorkshop = workshops?.[0];
   const totalLessons = programs.reduce(
     (sum, p) => sum + (p.modules?.length || 0),
@@ -108,7 +196,16 @@ export function HomeScreen({
           </button>
         </div>
 
-        <div className="swipable-deck">
+        <div
+          ref={deckRef}
+          className={`swipable-deck ${
+            isDraggingDeck ? 'swipable-deck--dragging' : ''
+          }`}
+          onMouseDown={handleDeckMouseDown}
+          onMouseMove={handleDeckMouseMove}
+          onMouseUp={handleDeckMouseEnd}
+          onMouseLeave={handleDeckMouseEnd}
+        >
           {programs.map((program, idx) => {
             const themeClass = CARD_THEMES[idx % CARD_THEMES.length];
             const CardIcon =
@@ -122,7 +219,10 @@ export function HomeScreen({
                 key={program.id}
                 type="button"
                 className={`deck-card ${themeClass}`}
-                onClick={() => onSelectProgram(program.id)}
+                onClick={() => {
+                  if (dragState.current.didDrag) return;
+                  onSelectProgram(program.id);
+                }}
               >
                 <div className="deck-card-top">
                   <div className="deck-icon-circle">
