@@ -31,7 +31,7 @@ export function Header({
   const renderRightIcon = () => {
     switch (rightAction) {
       case 'notifications':
-        return <Bell size={20} />;
+        return <Bell size={22.44} />;
       case 'search':
         return <Search size={20} />;
       case 'share':
@@ -81,9 +81,8 @@ export function Header({
         <div className="header-page-title">{title}</div>
       ) : (
         <div
-          className={`brand-lockup ${
-            leftAlignBrand ? 'brand-lockup--left' : 'brand-lockup--center'
-          }`}
+          className={`brand-lockup ${leftAlignBrand ? 'brand-lockup--left' : 'brand-lockup--center'
+            }`}
           onClick={onBrandClick}
           role="button"
           tabIndex={0}
@@ -108,9 +107,7 @@ export function Header({
       {rightAction ? (
         <button
           type="button"
-          className={`header-btn${
-            rightAction === 'notifications' ? ' header-btn--ring' : ''
-          }`}
+          className="header-btn"
           aria-label={
             rightAction === 'notifications' && unreadCount > 0
               ? `Notifications (${unreadCount} unread)`
