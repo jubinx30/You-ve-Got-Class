@@ -73,18 +73,6 @@ export function ProfileScreen({
           );
         })}
       </div>
-
-      <button
-        type="button"
-        className="menu-row menu-row--logout menu-row--centered"
-        onClick={onNeedHelp}
-      >
-        <span className="menu-row-left">
-          <PhoneCall size={17} color="#5B21B6" />
-          <span>Contact Us</span>
-        </span>
-        <ChevronRight size={17} color="#5B21B6" />
-      </button>
     </div>
   );
 }
