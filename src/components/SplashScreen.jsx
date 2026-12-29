@@ -102,11 +102,6 @@ export function SplashScreen({ brandConfig, onContinue, onSignIn }) {
   return (
     <div className="splash-screen">
       <div className="splash-top-bar">
-        <img
-          src={brandConfig?.logoUrl || '/images/ygc-logo.png'}
-          alt="Company logo"
-          className="splash-logo-badge"
-        />
         <button
           type="button"
           className="text-link"
