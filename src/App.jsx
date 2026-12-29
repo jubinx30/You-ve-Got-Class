@@ -714,14 +714,9 @@ export function App() {
             initialMode={entryView}
             brandConfig={brandConfig}
             onBack={() => setEntryView('splash')}
-            onSuccess={(mode) => {
+            onSuccess={() => {
               setEntryView('app');
               switchTab('home');
-              showToast(
-                mode === 'signup'
-                  ? 'Welcome to You’ve Got Class!'
-                  : 'Signed in as Jennifer Taylor',
-              );
             }}
           />
         ) : (

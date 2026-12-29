@@ -108,7 +108,9 @@ export function Header({
       {rightAction ? (
         <button
           type="button"
-          className="header-btn"
+          className={`header-btn${
+            rightAction === 'notifications' ? ' header-btn--ring' : ''
+          }`}
           aria-label={
             rightAction === 'notifications' && unreadCount > 0
               ? `Notifications (${unreadCount} unread)`
