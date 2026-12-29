@@ -685,7 +685,7 @@ body {
 .home-quote-text {
   font-family: var(--serif);
   font-style: italic;
-  font-size: 17px;
+  font-size: 15px;
   line-height: 1.3;
   color: var(--navy);
   margin: 0 0 6px;
@@ -785,7 +785,7 @@ body {
 
 .program-card-title {
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--navy);
   margin: 0 0 3px;
@@ -1717,7 +1717,7 @@ body {
 
 .layered-hero-title {
   font-family: var(--serif);
-  font-size: 27.9px;
+  font-size: 25.9px;
   font-weight: 700;
   line-height: 1.08;
   color: #151822;
@@ -1881,7 +1881,7 @@ body {
 
 .deck-title {
   font-family: var(--serif);
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 700;
   line-height: 1.15;
   margin: 0 0 14px;
